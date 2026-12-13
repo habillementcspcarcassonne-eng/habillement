@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commande habillement</title>
+<style>
+:root{
+  --bg:#f5f3f0; --card:#ffffff; --ink:#1d1b19; --muted:#6d665f; --line:#e3ddd6;
+  --accent:#b3121f; --accent-ink:#ffffff; --accent-soft:#fbe9ea;
+  --ok:#1e7f4a; --warn:#c26a00; --bad:#b3121f;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131211; --card:#1d1b1a; --ink:#f1eeea; --muted:#a59d95; --line:#353130;
+    --accent:#e0434f; --accent-soft:#3a1d1f; --ok:#4cc17f; --warn:#f0a43a; --bad:#ff6b74; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.top{background:var(--accent);color:var(--accent-ink)}
+header.top .wrap{display:flex;align-items:center;gap:10px;padding-top:12px;padding-bottom:12px}
+header.top .logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700}
+header.top h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+header.top small{opacity:.85;font-size:13px;display:block}
+main{padding:18px 0 120px}
+h2{font-size:21px;margin:6px 0 4px}
+p.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.roles{display:grid;gap:10px;margin:14px 0 18px}
+.role{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border-radius:var(--radius);
+  background:var(--card);border:2px solid var(--line);cursor:pointer;box-shadow:var(--shadow)}
+.role[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.role .ico{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.role[aria-pressed="true"] .ico{background:var(--accent);color:var(--accent-ink)}
+.role .txt{flex:1;min-width:0}
+.role .name{font-weight:650;font-size:17px;display:block}
+.role .sub{color:var(--muted);font-size:13.5px;display:block}
+.role .bud{font-weight:700;white-space:nowrap}
+.field{display:block;margin:0 0 12px}
+.field>span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.field>span b{color:var(--accent);font-weight:600}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.field input:focus,.field select:focus,.mini input:focus,.mini select:focus,.search:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 18px;
+  font-weight:650;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.btn.block{width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:6px 0}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0}
+.notice{border-radius:12px;padding:12px 14px;font-size:14.5px;margin:12px 0;background:var(--accent-soft)}
+.notice.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card))}
+
+/* Budget */
+.budget{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.budget .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted)}
+.budget .row>span:last-child{white-space:nowrap}
+.budget .big{font-size:22px;font-weight:750;color:var(--ink)}
+.budget .big.over{color:var(--bad)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px;position:relative}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .2s}
+.bar.over i{background:var(--warn)}
+.bar.block i{background:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+
+/* Catalogue */
+.tools{display:flex;gap:8px;align-items:center;margin:12px 0}
+.search{flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.cat{margin:18px 0 6px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px}
+.item.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ihead{display:flex;align-items:center;gap:10px}
+.ihead .meta{flex:1;min-width:0}
+.inom{font-weight:600}
+.iprix{color:var(--muted);font-size:14px}
+.aide{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.note{display:inline-block;font-size:12px;color:var(--bad);font-weight:600;margin-left:4px}
+.add{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:10px;padding:8px 14px;font-weight:650;cursor:pointer}
+.ligne{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.stepper button{width:40px;height:40px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.stepper output{min-width:28px;text-align:center;font-weight:700}
+.mini{display:flex;flex-direction:column;font-size:12px;color:var(--muted);flex:1;min-width:92px}
+/* Quantité + montant sur la 1re ligne ; chaque liste de taille en pleine largeur dessous (repères lisibles). */
+.ligne .stepper{order:0}
+.ligne .ltot{order:1}
+.ligne .mini{order:2;flex:1 1 100%}
+.mini input,.mini select{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px;width:100%;height:42px}
+.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+select{color:inherit;font:inherit}
+.mini .missing,.field .missing{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.mini:has(.missing){color:var(--bad);font-weight:600}
+.ltot{margin-left:auto;font-weight:650;align-self:center}
+.autre{margin-top:6px}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 calc(14px + env(safe-area-inset-bottom))}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+
+/* Récap */
+table.recap{width:100%;border-collapse:collapse;font-size:14.5px}
+table.recap th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:650;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.recap td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.recap td.n,table.recap th.n{text-align:right;white-space:nowrap}
+.sums{margin-top:12px;display:grid;gap:4px}
+.sums div{display:flex;justify-content:space-between}
+.sums .tot{font-weight:750;font-size:18px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.sums .over{color:var(--bad);font-weight:650}
+.sums .ok{color:var(--ok);font-weight:650}
+.ident{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.ident b{font-size:17px}
+.stack{display:grid;gap:10px;margin-top:16px}
+.done{text-align:center;padding:10px 0 4px}
+.done .check{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:34px;margin:0 auto 10px}
+.ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.5px}
+
+/* Jeu de test */
+.checks{list-style:none;padding:0;margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.checks li{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
+.checks li:last-child{border-bottom:0}
+.checks li::before{flex:none;width:20px;text-align:center;font-weight:800}
+.checks li.ok::before{content:"✓";color:var(--ok)}
+.checks li.ko::before{content:"✗";color:var(--bad)}
+.checks li.ko{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.checks li.wait::before{content:"…";color:var(--muted)}
+.checks li.info::before{content:"i";color:var(--muted);font-style:italic}
+.checks .d{display:block;color:var(--muted);font-size:13px;margin-top:2px;word-break:break-word}
+
+/* Affiche */
+.affiche{text-align:center;padding:30px 16px}
+.affiche h2{font-size:30px;margin:10px 0}
+.affiche .qr{display:inline-block;background:#fff;padding:16px;border-radius:16px;margin:18px 0}
+.affiche .qr svg{width:300px;height:300px;display:block}
+.affiche .url{font-size:12px;color:var(--muted);word-break:break-all}
+
+@media print{
+  header.top,.no-print,.bottom,.budget,.tools{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:0;padding:0}
+  main{padding:0}
+  .affiche .qr svg{width:12cm;height:12cm}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo">SP</div>
+  <div><h1 id="titre">Commande d'habillement</h1><small id="sous-titre"></small></div>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<div class="bottom no-print" id="bottom" hidden><div class="wrap" id="bottom-inner"></div></div>
+
+<!-- Réglages et catalogue, injectés par le script Google à l'ouverture (onglets « Réglages » et « Catalogue »). -->
+<script type="application/json" id="config-data">null</script>
+
+<script>
+/* Fourni par Apps Script quand la page est servie par le script (laisser tel quel). */
+const SERVER = { url: "", mode: "" };
+</script>
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   CONFIGURATION
+   Tout se règle dans le Google Sheet : onglet « Réglages » (enveloppes, seuil de dépassement,
+   tailles, grades, ouverture des commandes) et onglet « Catalogue » (articles, prix, statuts).
+   ===================================================================== */
+const CONFIG = {
+  // Page hébergée ailleurs que sur Apps Script (GitHub Pages) : URL /exec du script.
+  // Laisser vide ici : outils/publier-site.js la remplit dans la copie publiée.
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx1gdqovwjLQcdqTPl4tynRhIboHbPWg_zifIFPs01U3NfJDnFpea8t-_fg3AZo0Zz8/exec",
+  // Adresse imprimée dans le QR code de l'affiche (page GitHub Pages, sans le défaut multi-comptes de Google).
+  URL_QR: "https://habillementcspcarcassonne-eng.github.io/habillement/",
+  // Rempli depuis l'onglet Réglages :
+  CAMPAGNE: "", CASERNE: "", DATE_LIMITE: "", OUVERT: true, AIDES_CUMULABLES: false,
+  PLAFOND_SPORT: null, CATEGORIE_SPORT: "Vêtements de sport",
+  // Grilles de tailles (onglet Tailles) : { "Pantalons TSI homme": [{ v:"84", r:"tour de ceinture 80 à 84 cm" }, …] }
+  GRILLES: {},
+};
+
+/* grade : "obligatoire" | "facultatif" | "masque".
+   Le grade devient de toute façon obligatoire dès qu'un article lié au grade est commandé.
+   depMax : dépassement maximal en euros (Réglages), null = libre. */
+const ROLES = {
+  isp: { label:"Infirmier", code:"ISPV", sous:"Infirmier sapeur-pompier volontaire", ico:"ISP", grade:"obligatoire", budget:0, depMax:null, grades:[] },
+  spv: { label:"Volontaire", code:"SPV", sous:"Sapeur-pompier volontaire", ico:"SPV", grade:"obligatoire", budget:0, depMax:null, grades:[] },
+  pro: { label:"Professionnel", code:"SPP", sous:"Sapeur-pompier professionnel", ico:"SPP", grade:"obligatoire", budget:0, depMax:null, grades:[] },
+};
+const ORDRE_ROLES = ["isp","spv","pro"];
+
+/* Catalogues (onglet Catalogue) : { isp:[{ cat, items:[{ id, nom, prix, taille, longueur, grade, aide, note }] }], … }
+   taille : nom de grille | "libre" (saisie) | "" (pas de taille) ; longueur : nom de grille | "". */
+let CATALOGUES = { isp:[], spv:[], pro:[] };
+
+function appliquerConfig(c) {
+  CONFIG.CAMPAGNE = String(c.campagne || "");
+  CONFIG.CASERNE = String(c.caserne || "");
+  CONFIG.DATE_LIMITE = c.dateLimite || "";
+  CONFIG.OUVERT = c.ouvert !== false;
+  CONFIG.AIDES_CUMULABLES = !!c.aidesCumulables;
+  CONFIG.PLAFOND_SPORT = c.plafondSport == null ? null : Number(c.plafondSport);
+  if (c.categorieSport) CONFIG.CATEGORIE_SPORT = String(c.categorieSport);
+  CONFIG.GRILLES = c.grilles || {};
+  ORDRE_ROLES.forEach(k => {
+    ROLES[k].budget = Number((c.enveloppes || {})[k]) || 0;
+    ROLES[k].grades = (c.grades || {})[k] || [];
+    const m = (c.depassementMax || {})[k];
+    ROLES[k].depMax = m == null || m === "" ? null : Number(m);
+  });
+  CATALOGUES = Object.assign({ isp:[], spv:[], pro:[] }, c.catalogues || {});
+}
+
+function configInjectee() {
+  try {
+    const c = JSON.parse(document.getElementById("config-data").textContent);
+    return c && c.catalogues ? c : null;
+  } catch (e) { return null; }
+}
+
+/* =====================================================================
+   Application
+   ===================================================================== */
+const VERSION = "14"; // affichée en haut de la page : permet de vérifier que le déploiement est à jour
+let KEY = "habillement-brouillon";
+const QTE_MAX = 20;
+const FMT = new Intl.NumberFormat("fr-FR", { style:"currency", currency:"EUR" });
+const eur = n => FMT.format(n || 0);
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const $ = (s, el) => (el || document).querySelector(s);
+const app = $("#app");
+
+// Hors Apps Script, les balises de template restent telles quelles : on les ignore.
+const TPL = "<" + "?";
+const serverUrl = SERVER.url && SERVER.url.indexOf(TPL) !== 0 ? SERVER.url : "";
+const serverMode = SERVER.mode && SERVER.mode.indexOf(TPL) !== 0 ? SERVER.mode : "";
+const surAppsScript = () => !!(window.google && google.script && google.script.run);
+
+let state = null;
+let pret = false; // config chargée
+let filtre = "";
+let verifier = false; // surligne en rouge les tailles/longueurs manquantes après un essai d'envoi
+
+function neuf() { return { role:null, ident:{ nom:"", prenom:"", grade:"", email:"" }, lignes:{}, vue:"role", resultat:null }; }
+function sauver() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function charger() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.ident && s.lignes) return s; } catch (e) {}
+  return null;
+}
+
+
+function role() { return ROLES[state.role]; }
+const emailValide = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
+function catalogue() { return CATALOGUES[state.role] || []; }
+
+function lignesActives() {
+  const out = [];
+  catalogue().forEach(c => c.items.forEach(item => {
+    (state.lignes[item.id] || []).forEach(l => { if (l.q > 0) out.push({ cat:c.cat, item, l }); });
+  }));
+  return out;
+}
+
+function calcul() {
+  const R = role(); const lignes = lignesActives();
+  const total = r2(lignes.reduce((s, x) => s + x.l.q * x.item.prix, 0));
+  const vus = {}; const aidesOk = [];
+  lignes.forEach(x => {
+    if (x.item.aide > 0 && !vus[x.item.id]) { vus[x.item.id] = true; aidesOk.push({ label:"Aide " + x.item.nom, montant:x.item.aide }); }
+  });
+  let aide = 0, aideLabel = "";
+  if (aidesOk.length) {
+    if (CONFIG.AIDES_CUMULABLES) { aide = aidesOk.reduce((s, a) => s + a.montant, 0); aideLabel = aidesOk.map(a => a.label).join(" + "); }
+    else { const best = aidesOk.reduce((a, b) => b.montant > a.montant ? b : a); aide = best.montant; aideLabel = best.label; }
+  }
+  const enveloppe = R.budget + aide;
+  const reste = r2(enveloppe - total);
+  const pct = enveloppe ? total / enveloppe * 100 : 0;
+  const dep = Math.max(0, r2(total - enveloppe));
+  const depPct = enveloppe ? dep / enveloppe * 100 : 0;
+  const bloque = R.depMax != null && dep > R.depMax + 1e-9;
+  const nb = lignes.reduce((s, x) => s + x.l.q, 0);
+  const gradeRequis = R.grade === "obligatoire" || lignes.some(x => x.item.grade);
+  // Plafond « Vêtements de sport » (Réglages) : limite à part, indépendante de l'enveloppe et du dépassement.
+  const estSport = cat => norm(cat) === norm(CONFIG.CATEGORIE_SPORT);
+  const plafondSport = CONFIG.PLAFOND_SPORT != null && catalogue().some(c => estSport(c.cat)) ? CONFIG.PLAFOND_SPORT : null;
+  const sport = r2(lignes.filter(x => estSport(x.cat)).reduce((s, x) => s + x.l.q * x.item.prix, 0));
+  const sportBloque = plafondSport != null && sport > plafondSport + 1e-9;
+  return { lignes, total, aide, aideLabel, enveloppe, reste, pct, dep, depPct, bloque, nb, gradeRequis, sport, plafondSport, sportBloque };
+}
+
+const pctTxt = n => n.toLocaleString("fr-FR", { maximumFractionDigits:1 }) + " %";
+
+function aller(vue) { state.vue = vue; sauver(); rendre(); window.scrollTo(0, 0); }
+
+/* Mode demandé dans l'adresse (?test, ?affiche, ou ?mode=test).
+   Trois sources, car selon le compte Google et le navigateur l'une ou l'autre peut manquer :
+   le script (doGet), l'adresse de la page, et google.script.url (adresse vue par Google). */
+let modeUrl = "";
+function lireMode(p) {
+  if (!p) return "";
+  const has = k => typeof p.has === "function" ? p.has(k) : Object.prototype.hasOwnProperty.call(p, k);
+  const get = k => typeof p.get === "function" ? p.get(k) : p[k];
+  return has("test") || get("mode") === "test" ? "test" : has("affiche") || get("mode") === "affiche" ? "affiche" : "";
+}
+function modeDemande() {
+  return serverMode || lireMode(new URLSearchParams(location.search)) || modeUrl;
+}
+if (surAppsScript() && google.script.url && !serverMode) {
+  try {
+    google.script.url.getLocation(loc => {
+      const m = lireMode(loc && loc.parameter);
+      if (m && m !== modeUrl) { modeUrl = m; rendre(); } // rendre() attend la config si besoin
+    });
+  } catch (e) {}
+}
+
+function rendre() {
+  if (!pret) return;
+  $("#sous-titre").textContent = CONFIG.CASERNE + " · campagne " + CONFIG.CAMPAGNE + " · v" + VERSION;
+  const mode = modeDemande();
+  if (mode === "affiche") return vueAffiche();
+  if (mode === "test") return vueTest();
+  // Commandes fermées dans Réglages : plus de sélection possible (la confirmation déjà reçue reste visible).
+  if (!CONFIG.OUVERT && state.vue !== "fin") state.vue = "role";
+  if (!state.role && state.vue !== "role") state.vue = "role";
+  ({ role:vueRole, catalogue:vueCatalogue, recap:vueRecap, fin:vueFin })[state.vue || "role"]();
+}
+
+/* Liste déroulante : options de l'onglet Réglages ; une valeur déjà saisie qui n'y est plus reste proposée. */
+/* Options : chaînes (grades) ou { v, r } (tailles : valeur + repère, ex. « 84 — tour de ceinture 80 à 84 cm »). */
+function htmlSelect(attrs, options, valeur, vide) {
+  const opts = options.map(o => typeof o === "string" ? { v:o, r:"" } : o);
+  if (valeur && !opts.some(o => o.v === valeur)) opts.unshift({ v:valeur, r:"" });
+  return `<select ${attrs}><option value="">${esc(vide || "Choisir…")}</option>${
+    opts.map(o => `<option value="${esc(o.v)}"${o.v === valeur ? " selected" : ""}>${esc(o.r ? o.v + " — " + o.r : o.v)}</option>`).join("")}</select>`;
+}
+
+/* ---------- Vue 1 : statut + identité ---------- */
+function vueRole() {
+  $("#bottom").hidden = true;
+  const R = role();
+  const limite = CONFIG.DATE_LIMITE ? new Date(CONFIG.DATE_LIMITE + "T23:59:59") : null;
+  if (!CONFIG.OUVERT) {
+    app.innerHTML = `
+      <h2>Commande d'habillement</h2>
+      <div class="notice warn"><b>Les commandes sont fermées.</b><br>Rapprochez-vous du responsable habillement.</div>`;
+    return;
+  }
+  app.innerHTML = `
+    <h2>Commande d'habillement</h2>
+    <p class="lead">Choisissez votre statut, renseignez votre identité, puis sélectionnez vos articles. Le budget restant s'affiche pendant la sélection.</p>
+    ${limite && limite > new Date() ? `<div class="notice">À rendre avant le <b>${limite.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</b>.</div>` : ""}
+    <div class="roles" role="group" aria-label="Statut">
+      ${ORDRE_ROLES.map(k => { const r = ROLES[k]; return `
+        <button class="role" type="button" data-role="${k}" aria-pressed="${state.role === k}">
+          <span class="ico">${esc(r.ico)}</span>
+          <span class="txt"><span class="name">${esc(r.label)}</span><span class="sub">${esc(r.sous)}</span></span>
+          <span class="bud">${eur(r.budget)}</span>
+        </button>`; }).join("")}
+    </div>
+    ${R ? `
+    <form class="card" id="ident" novalidate>
+      <div class="grid2">
+        <label class="field"><span>Nom <b>*</b></span><input name="nom" autocomplete="family-name" value="${esc(state.ident.nom)}" required></label>
+        <label class="field"><span>Prénom <b>*</b></span><input name="prenom" autocomplete="given-name" value="${esc(state.ident.prenom)}" required></label>
+      </div>
+      ${R.grade !== "masque" ? `
+      <label class="field"><span>Grade ${R.grade === "obligatoire" ? "<b>*</b>" : "(obligatoire si vous commandez galons, velcros de grade ou vareuse)"}</span>
+        ${htmlSelect('name="grade"', R.grades, state.ident.grade, "— Choisir —")}</label>` : ""}
+      <label class="field"><span>E-mail <b>*</b> (vous recevrez une copie de votre commande)</span><input name="email" type="email" autocomplete="email" inputmode="email" value="${esc(state.ident.email)}"></label>
+      <p class="err" id="ident-err" hidden></p>
+      <button class="btn block" type="submit">Choisir mes articles →</button>
+    </form>` : ""}
+  `;
+
+  app.querySelectorAll(".role").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.role; if (k === state.role) return;
+    const n = Object.keys(state.lignes).length;
+    if (n && !confirm("Les catalogues sont différents : changer de statut vide votre sélection. Continuer ?")) return;
+    state.role = k; state.lignes = {}; sauver(); vueRole();
+    const f = $("#ident input[name=nom]"); if (f && !f.value) f.focus();
+  }));
+  const form = $("#ident");
+  if (form) {
+    const majIdent = e => { if (e.target.name) { state.ident[e.target.name] = e.target.value; sauver(); } };
+    ["input", "change", "focusout"].forEach(t => form.addEventListener(t, majIdent));
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      form.querySelectorAll("[name]").forEach(inp => { state.ident[inp.name] = inp.value; });
+      sauver();
+      const id = state.ident; const err = $("#ident-err");
+      const manque = [];
+      if (!id.nom.trim()) manque.push("le nom");
+      if (!id.prenom.trim()) manque.push("le prénom");
+      if (R.grade === "obligatoire" && !id.grade.trim()) manque.push("le grade");
+      if (!emailValide(id.email)) manque.push(id.email.trim() ? "un e-mail valide" : "votre e-mail");
+      const liste = manque.length > 1 ? manque.slice(0, -1).join(", ") + " et " + manque[manque.length - 1] : manque[0];
+      if (manque.length) { err.textContent = "Merci d'indiquer " + liste + "."; err.hidden = false; return; }
+      aller("catalogue");
+    });
+  }
+}
+
+/* ---------- Barre de budget ---------- */
+function htmlBudget(k) {
+  const R = role(); const over = k.dep > 0;
+  const largeur = Math.min(100, k.pct);
+  const cls = k.bloque ? "block" : over ? "over" : "";
+  return `
+    <div class="row"><span>${esc(R.label)} · enveloppe ${eur(R.budget)}${k.aide ? ` <span class="pill">+${eur(k.aide)} ${esc(k.aideLabel.replace(/^Aide /,"aide "))}</span>` : ""}</span><span>${pctTxt(k.pct)}</span></div>
+    <div class="bar ${cls}"><i style="width:${largeur}%"></i></div>
+    <div class="row">
+      <span>${over ? "Dépassement" : "Reste"}</span>
+      <span class="big ${over ? "over" : ""}">${over ? "+" + eur(k.dep) + " <small>(+" + pctTxt(k.depPct) + ")</small>" : eur(k.reste)}</span>
+    </div>
+    ${k.bloque ? `<p class="err">Dépassement maximal autorisé : ${eur(R.depMax)}.</p>` : ""}
+    ${k.plafondSport != null ? `<div class="row"><span>${esc(CONFIG.CATEGORIE_SPORT)} · max ${eur(k.plafondSport)}</span>
+      <span class="${k.sportBloque ? "over" : ""}">${k.sportBloque ? "+" + eur(k.sport - k.plafondSport) + " de trop" : "reste " + eur(k.plafondSport - k.sport)}</span></div>` : ""}
+    ${k.sportBloque ? `<p class="err">${esc(CONFIG.CATEGORIE_SPORT)} : ${eur(k.sport)} sélectionnés, le maximum est ${eur(k.plafondSport)}.</p>` : ""}`;
+}
+function majBudget() {
+  const k = calcul();
+  const b = $("#budget"); if (b) b.innerHTML = htmlBudget(k);
+  $("#bottom-inner").innerHTML = `<button class="btn block" id="to-recap" ${k.nb ? "" : "disabled"}>
+    ${k.nb ? `Voir le récapitulatif · ${k.nb} article${k.nb > 1 ? "s" : ""} · ${eur(k.total)}` : "Sélectionnez au moins un article"}</button>`;
+  $("#to-recap").onclick = () => { synchroniserChamps(); aller("recap"); };
+}
+
+/* ---------- Vue 2 : catalogue ---------- */
+function htmlItem(item) {
+  const lignes = state.lignes[item.id] || [];
+  const manque = (v) => verifier && !String(v || "").trim() ? "missing" : "";
+  // Vêtement / pointure / gant : liste de l'onglet Réglages ; texte libre : saisie (ex. 38L).
+  const champTaille = l => item.taille === "libre"
+    ? `<input data-f="t" class="${manque(l.t)}" placeholder="ex. 40, 38L…" value="${esc(l.t)}" autocomplete="off">`
+    : htmlSelect(`data-f="t" class="${manque(l.t)}"`, CONFIG.GRILLES[item.taille] || [], l.t, "—");
+  return `
+  <article class="item ${lignes.length ? "sel" : ""}" data-id="${item.id}">
+    <div class="ihead">
+      <div class="meta"><div class="inom">${esc(item.nom)}${item.note ? `<span class="note">· ${esc(item.note)}</span>` : ""}</div>
+        <div class="iprix">${eur(item.prix)}${item.aide > 0 ? `<span class="aide" title="Montant ajouté à votre enveloppe si vous commandez cet article${CONFIG.AIDES_CUMULABLES ? "" : " (aides non cumulables : seule la plus élevée compte)"}">+${eur(item.aide)} d’aide${CONFIG.AIDES_CUMULABLES ? "" : ", non cumulable"}</span>` : ""}</div></div>
+      ${lignes.length ? "" : `<button class="add" data-act="add" aria-label="Ajouter ${esc(item.nom)}">Ajouter</button>`}
+    </div>
+    ${lignes.map((l, i) => `
+    <div class="ligne" data-i="${i}">
+      <div class="stepper">
+        <button type="button" data-act="moins" aria-label="Retirer un">−</button>
+        <output>${l.q}</output>
+        <button type="button" data-act="plus" aria-label="Ajouter un">+</button>
+      </div>
+      ${item.taille ? `<label class="mini">${item.taille === "chaussure" ? "Pointure" : "Taille"}${champTaille(l)}</label>` : ""}
+      ${item.longueur ? `<label class="mini">Longueur${htmlSelect(`data-f="l" class="${manque(l.l)}"`, CONFIG.GRILLES[item.longueur] || [], l.l, "—")}</label>` : ""}
+      <span class="ltot">${eur(l.q * item.prix)}</span>
+    </div>`).join("")}
+    ${lignes.length && item.taille ? `<button class="linkbtn autre" data-act="autre">+ Une autre taille</button>` : ""}
+  </article>`;
+}
+
+function vueCatalogue() {
+  const R = role();
+  app.innerHTML = `
+    <div class="budget" id="budget"></div>
+    <div class="tools">
+      <button class="btn ghost" id="back" type="button" aria-label="Retour">←</button>
+      <input class="search" id="search" type="search" placeholder="Rechercher un article…" value="${esc(filtre)}" autocomplete="off">
+    </div>
+    <p class="lead" style="margin:0">${esc(state.ident.prenom)} ${esc(state.ident.nom.toUpperCase())} · ${esc(R.label)} (${esc(R.code)})</p>
+    <div id="cats"></div>`;
+  dessinerCats();
+  $("#bottom").hidden = false;
+  majBudget();
+  $("#back").onclick = () => { synchroniserChamps(); aller("role"); };
+  $("#search").addEventListener("input", e => { filtre = e.target.value; dessinerCats(); });
+
+  const cats = $("#cats");
+  cats.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    synchroniserChamps();
+    const art = b.closest(".item"); const id = art.dataset.id;
+    const lignes = state.lignes[id] || [];
+    const i = b.closest(".ligne") ? +b.closest(".ligne").dataset.i : -1;
+    switch (b.dataset.act) {
+      case "add": state.lignes[id] = [{ q:1, t:"", l:"" }]; break;
+      case "autre": lignes.push({ q:1, t:"", l:"" }); state.lignes[id] = lignes; break;
+      case "plus": if (lignes[i].q < QTE_MAX) lignes[i].q++; break;
+      case "moins":
+        lignes[i].q--;
+        if (lignes[i].q <= 0) lignes.splice(i, 1);
+        if (lignes.length) state.lignes[id] = lignes; else delete state.lignes[id];
+        break;
+    }
+    const item = trouver(id);
+    art.outerHTML = htmlItem(item);
+    if (b.dataset.act === "add" || b.dataset.act === "autre") {
+      const nv = cats.querySelector(`.item[data-id="${id}"] .ligne:last-of-type [data-f]`);
+      if (nv && window.matchMedia("(pointer:fine)").matches) nv.focus();
+    }
+    sauver(); majBudget();
+  });
+  // Sur mobile (iOS surtout), choisir une suggestion de la liste ne déclenche pas toujours "input" :
+  // on écoute aussi "change" et la perte de focus.
+  const majChamp = e => {
+    const f = e.target.dataset && e.target.dataset.f; if (!f) return;
+    const id = e.target.closest(".item").dataset.id; const i = +e.target.closest(".ligne").dataset.i;
+    if (!state.lignes[id] || !state.lignes[id][i]) return;
+    state.lignes[id][i][f] = e.target.value;
+    if (String(e.target.value).trim()) e.target.classList.remove("missing");
+    sauver();
+  };
+  ["input", "change", "focusout"].forEach(t => cats.addEventListener(t, majChamp));
+}
+
+/* Recopie dans l'état les valeurs visibles des champs taille/longueur (filet de sécurité mobile). */
+function synchroniserChamps() {
+  document.querySelectorAll("#cats .ligne [data-f]").forEach(inp => {
+    const id = inp.closest(".item").dataset.id; const i = +inp.closest(".ligne").dataset.i;
+    if (state.lignes[id] && state.lignes[id][i]) state.lignes[id][i][inp.dataset.f] = inp.value;
+  });
+  sauver();
+}
+
+function dessinerCats() {
+  const q = norm(filtre);
+  const html = catalogue().map(c => {
+    const items = c.items.filter(it => !q || norm(it.nom).includes(q) || norm(c.cat).includes(q));
+    if (!items.length) return "";
+    return `<div class="cat">${esc(c.cat)}</div>` + items.map(htmlItem).join("");
+  }).join("");
+  $("#cats").innerHTML = html || `<p class="empty">Aucun article ne correspond à « ${esc(filtre)} ».</p>`;
+}
+
+function trouver(id) {
+  for (const c of catalogue()) for (const it of c.items) if (it.id === id) return it;
+  return null;
+}
+
+/* ---------- Vue 3 : récapitulatif ---------- */
+function htmlRecap(k) {
+  const R = role(); const id = state.ident;
+  return `
+    <div class="ident">
+      <div><b>${esc(id.prenom)} ${esc(id.nom.toUpperCase())}</b><br>
+        <span class="iprix">${esc(R.label)} (${esc(R.code)})${id.grade ? " · " + esc(id.grade) : ""}${id.email ? " · " + esc(id.email) : ""}</span></div>
+    </div>
+    <table class="recap">
+      <thead><tr><th>Article</th><th>Taille</th><th class="n">Qté</th><th class="n">Montant</th></tr></thead>
+      <tbody>${k.lignes.map(x => `
+        <tr><td>${esc(x.item.nom)}<br><span class="iprix">${eur(x.item.prix)} l'unité</span></td>
+        <td>${esc([x.l.t, x.l.l].filter(Boolean).join(" / ")) || "—"}</td>
+        <td class="n">${x.l.q}</td><td class="n">${eur(x.l.q * x.item.prix)}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="sums">
+      <div><span>Enveloppe ${esc(R.code)}</span><span>${eur(R.budget)}</span></div>
+      ${k.aide ? `<div><span>${esc(k.aideLabel)}</span><span>+${eur(k.aide)}</span></div>` : ""}
+      <div class="tot"><span>Total commande</span><span>${eur(k.total)}</span></div>
+      ${k.dep > 0
+        ? `<div class="over"><span>Dépassement</span><span>+${eur(k.dep)} (+${pctTxt(k.depPct)})</span></div>`
+        : `<div class="ok"><span>Reste sur l'enveloppe</span><span>${eur(k.reste)}</span></div>`}
+    </div>`;
+}
+
+function erreursCommande(k) {
+  const errs = [];
+  const sansTaille = k.lignes.filter(x => x.item.taille && !String(x.l.t).trim()).map(x => x.item.nom);
+  const sansLong = k.lignes.filter(x => x.item.longueur && !String(x.l.l).trim()).map(x => x.item.nom);
+  if (sansTaille.length) errs.push("Taille manquante : " + [...new Set(sansTaille)].join(", ") + ".");
+  if (sansLong.length) errs.push("Longueur manquante : " + [...new Set(sansLong)].join(", ") + ".");
+  if (k.gradeRequis && !state.ident.grade.trim()) errs.push("grade");
+  if (!emailValide(state.ident.email)) errs.push("email");
+  if (k.bloque) errs.push(`Le dépassement (${eur(k.dep)}) est supérieur au maximum autorisé de ${eur(role().depMax)}. Retirez des articles.`);
+  if (k.sportBloque) errs.push(`${CONFIG.CATEGORIE_SPORT} : ${eur(k.sport)} sélectionnés, le maximum est ${eur(k.plafondSport)}. Retirez des articles de sport.`);
+  if (!k.nb) errs.push("Aucun article sélectionné.");
+  return errs;
+}
+
+function vueRecap() {
+  $("#bottom").hidden = true;
+  const k = calcul(); const errs = erreursCommande(k);
+  const besoinGrade = errs.includes("grade");
+  const besoinEmail = errs.includes("email");
+  const autres = errs.filter(e => e !== "grade" && e !== "email");
+  app.innerHTML = `
+    <h2>Récapitulatif</h2>
+    <p class="lead">Vérifiez votre commande avant de l'envoyer.</p>
+    <div class="card">${htmlRecap(k)}</div>
+    ${besoinGrade ? `<div class="card" style="margin-top:12px">
+      <label class="field" style="margin:0"><span>Votre commande contient un article lié au grade : indiquez votre grade <b>*</b></span>
+      ${htmlSelect('id="grade-recap"', role().grades, state.ident.grade, "— Choisir —")}</label></div>` : ""}
+    ${besoinEmail ? `<div class="card" style="margin-top:12px">
+      <label class="field" style="margin:0"><span>Votre e-mail <b>*</b> (vous recevrez une copie de votre commande)</span>
+      <input id="email-recap" type="email" autocomplete="email" inputmode="email" value="${esc(state.ident.email)}"></label></div>` : ""}
+    ${autres.length && verifier ? `<div class="notice warn" id="a-corriger">${autres.map(esc).join("<br>")}
+      <br><button class="btn block" id="corriger" style="margin-top:10px">Compléter les champs manquants</button></div>` : ""}
+    ${k.dep > 0 && !k.bloque ? `<div class="notice">Votre commande dépasse l'enveloppe de ${eur(k.dep)}. Le dépassement est autorisé ; il sera traité par le responsable habillement.</div>` : ""}
+    ${!surAppsScript() && !CONFIG.APPS_SCRIPT_URL ? `<div class="notice warn">Mode démonstration : la commande ne sera pas réellement transmise.</div>` : ""}
+    <p class="err" id="send-err" hidden></p>
+    <div class="stack no-print">
+      <button class="btn block" id="send">Envoyer ma commande</button>
+      <button class="btn ghost block" id="edit">Modifier mes articles</button>
+    </div>`;
+  if (besoinGrade) {
+    const g = $("#grade-recap");
+    ["input", "change", "focusout"].forEach(t => g.addEventListener(t, () => { state.ident.grade = g.value; sauver(); }));
+  }
+  if (besoinEmail) {
+    const m = $("#email-recap");
+    ["input", "change", "focusout"].forEach(t => m.addEventListener(t, () => { state.ident.email = m.value.trim(); sauver(); }));
+  }
+  $("#edit").onclick = () => aller("catalogue");
+  if ($("#corriger")) $("#corriger").onclick = corriger;
+  $("#send").onclick = async () => {
+    const gr = $("#grade-recap"); if (gr) { state.ident.grade = gr.value; sauver(); }
+    const em = $("#email-recap"); if (em) { state.ident.email = em.value.trim(); sauver(); }
+    const k2 = calcul(); const e2 = erreursCommande(k2);
+    const err = $("#send-err");
+    if (e2.length) {
+      const reste = e2.filter(x => x !== "grade" && x !== "email");
+      if (reste.length) { verifier = true; vueRecap(); $("#a-corriger").scrollIntoView({ behavior:"smooth", block:"center" }); return; }
+      const champs = [];
+      if (e2.includes("grade")) champs.push("votre grade");
+      if (e2.includes("email")) champs.push(state.ident.email ? "un e-mail valide" : "votre e-mail");
+      err.textContent = "Merci d'indiquer " + champs.join(" et ") + "."; err.hidden = false;
+      const champ = (e2.includes("grade") && $("#grade-recap")) || $("#email-recap");
+      [$("#grade-recap"), $("#email-recap")].forEach(c => { if (c) c.classList.add("missing"); });
+      if (champ) champ.focus();
+      return;
+    }
+    const btn = $("#send"); btn.disabled = true; btn.textContent = "Envoi en cours…"; err.hidden = true;
+    const lent = setTimeout(() => { btn.textContent = "Envoi en cours… merci de patienter"; }, 6000);
+    try {
+      const res = await envoyer(payload(k2));
+      clearTimeout(lent);
+      state.resultat = { id:res.id, demo:!!res.demo, date:new Date().toISOString(), total:res.total, enveloppe:res.enveloppe };
+      aller("fin");
+    } catch (ex) {
+      clearTimeout(lent);
+      err.textContent = ex && ex.serveur ? "Commande refusée : " + ex.message
+        : "L'envoi n'a pas abouti (" + (ex && ex.message ? ex.message : "erreur réseau") + "). " +
+          "Vérifiez votre connexion puis réessayez : si la commande était déjà arrivée, elle sera simplement remplacée, sans doublon.";
+      err.hidden = false; btn.disabled = false; btn.textContent = "Réessayer l'envoi";
+    }
+  };
+}
+
+function corriger() {
+  verifier = true; filtre = "";
+  aller("catalogue");
+  const premier = app.querySelector(".missing");
+  if (premier) {
+    premier.scrollIntoView({ behavior:"smooth", block:"center" });
+    setTimeout(() => premier.focus({ preventScroll:true }), 350);
+  }
+}
+
+function payload(k) {
+  const R = role(); const id = state.ident;
+  return {
+    campagne: CONFIG.CAMPAGNE, statut: state.role, statutLabel: R.label + " (" + R.code + ")",
+    nom: id.nom.trim(), prenom: id.prenom.trim(), grade: id.grade.trim(), email: id.email.trim(),
+    budget: R.budget, aide: k.aide, aideLabel: k.aideLabel, enveloppe: k.enveloppe,
+    total: k.total, depassement: k.dep, depassementPct: r2(k.depPct),
+    lignes: k.lignes.map(x => ({ categorie:x.cat, ref:x.item.id, article:x.item.nom,
+      taille:String(x.l.t || "").trim(), longueur:String(x.l.l || "").trim(),
+      // Pour les articles liés au grade (velcros, galons, vareuse), le grade sert de « taille » au regroupement.
+      gradeArticle: x.item.grade ? id.grade.trim() : "",
+      qte:x.l.q, pu:x.item.prix })),
+  };
+}
+
+/* Envoi de la commande.
+   1. google.script.run (page servie par Apps Script), avec un délai maximum : sur mobile, ce canal
+      reste parfois bloqué sans jamais répondre (navigateur connecté à plusieurs comptes Google…).
+   2. En cas d'échec ou de délai dépassé : envoi direct à l'URL /exec (doPost).
+   Un éventuel double envoi est sans risque : la seconde commande remplace la première. */
+const DELAI_ENVOI_MS = 20000;
+// Hors Google (GitHub Pages), un seul canal : on laisse au script le temps de répondre (file d’attente, démarrage à froid).
+const DELAI_URL_MS = 60000;
+
+function avecDelai(promesse, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("délai dépassé")), ms);
+    promesse.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+
+/* Appelle une fonction du script Google (soumettreCommande, etatTest, supprimerTests).
+   Renvoie null si la page n'est reliée à aucun script (mode démo). */
+function erreurServeur(message) { const e = new Error(message); e.serveur = true; return e; }
+
+function appelServeur(fn, data) {
+  const url = CONFIG.APPS_SCRIPT_URL || serverUrl;
+  const viaRun = () => new Promise((resolve, reject) => {
+    const run = google.script.run
+      .withSuccessHandler(r => r && r.ok ? resolve(r) : reject(erreurServeur((r && r.error) || "réponse invalide")))
+      .withFailureHandler(e => reject(new Error(e && e.message ? e.message : String(e))));
+    if (data === undefined) run[fn](); else run[fn](data);
+  });
+  // text/plain : pas de requête préalable CORS, accepté par Apps Script.
+  const viaUrl = () => fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body:JSON.stringify({ action:fn, data }) })
+    .then(r => r.json())
+    .then(r => { if (!r || !r.ok) throw erreurServeur((r && r.error) || "erreur serveur"); return r; });
+
+  if (surAppsScript()) {
+    return avecDelai(viaRun(), DELAI_ENVOI_MS).catch(err => {
+      if (!url || (err && err.serveur)) throw err; // refus du script : inutile de renvoyer
+      return avecDelai(viaUrl(), DELAI_URL_MS);
+    });
+  }
+  if (url) return avecDelai(viaUrl(), DELAI_URL_MS);
+  return null;
+}
+
+function envoyer(data) {
+  return appelServeur("soumettreCommande", data) || new Promise(resolve => setTimeout(() =>
+    resolve({ ok:true, demo:true, id:"DEMO-" + Date.now().toString(36).toUpperCase() }), 500));
+}
+
+/* ---------- Vue 4 : confirmation ---------- */
+function vueFin() {
+  $("#bottom").hidden = true;
+  const k = calcul(); const res = state.resultat || {};
+  app.innerHTML = `
+    <div class="done">
+      <div class="check no-print">✓</div>
+      <h2>${res.demo ? "Commande simulée" : "Commande envoyée"}</h2>
+      <p class="lead">N° <span class="ref">${esc(res.id || "")}</span> · ${new Date(res.date || Date.now()).toLocaleString("fr-FR")}</p>
+      ${res.demo ? `<div class="notice warn">Mode démonstration : rien n'a été transmis.</div>` : ""}
+      ${res.total != null && !proche(res.total, k.total) ? `<div class="notice warn">Les prix ont été mis à jour pendant votre commande : total enregistré <b>${eur(res.total)}</b> pour une enveloppe de ${eur(res.enveloppe)}.</div>` : ""}
+    </div>
+    <div class="card">${htmlRecap(k)}</div>
+    <div class="stack no-print">
+      <button class="btn block" id="print">Enregistrer en PDF / imprimer</button>
+      <button class="btn ghost block" id="again">Nouvelle commande</button>
+    </div>
+    <p class="lead no-print" style="margin-top:14px;font-size:14px">Pour corriger votre commande, refaites-en simplement une nouvelle : elle remplacera la précédente.</p>`;
+  $("#print").onclick = () => window.print();
+  $("#again").onclick = () => { state = neuf(); filtre = ""; sauver(); rendre(); };
+}
+
+/* ---------- Jeu de test (?test) ----------
+   Rejoue les fiches papier par le même chemin d'envoi qu'un téléphone, puis vérifie le classeur.
+   Les commandes de test ont un nom qui commence par TEST- ; elles sont effacées au début de chaque test. */
+const CAS_TEST = [
+  { titre:"Andrixa · SPV, aide rangers feux, dépassement de 1,32 € toléré", role:"spv",
+    ident:{ nom:"TEST-ANDRIXA", prenom:"Nicolas", grade:"Sapeur 1re classe" },
+    lignes:{ "rangers":[{ q:1, t:"43" }], "bonnet":[{ q:1 }], "casquette":[{ q:1 }], "ceinture":[{ q:1 }], "lacets":[{ q:1 }],
+      "sweat":[{ q:1, t:"M/96" }] },
+    attendu:{ total:201.32, enveloppe:200, depassement:1.32 } },
+  { titre:"Martelozzo · SPV avec grade", role:"spv",
+    ident:{ nom:"TEST-MARTELOZZO", prenom:"Xavier", grade:"Caporal" },
+    lignes:{ "gants-c":[{ q:1, t:"10" }], "velcros-grade":[{ q:2 }], "polo-mt-mc":[{ q:1, t:"M/96" }], "sv-bas":[{ q:1, t:"M" }] },
+    attendu:{ total:115.76, enveloppe:130, depassement:0 } },
+  { titre:"Guémy · infirmier", role:"isp",
+    ident:{ nom:"TEST-GUEMY", prenom:"Christophe", grade:"Infirmier lieutenant" },
+    lignes:{ "polo-mt-mc":[{ q:1, t:"XL/112" }], "ceinture":[{ q:1 }], "chaussures-vsav":[{ q:1, t:"43" }] },
+    attendu:{ total:129.60, enveloppe:130, depassement:0 } },
+  { titre:"Seyte · pro, pantalon tour de ceinture + longueur, un article en deux tailles, sport sous le plafond", role:"pro",
+    ident:{ nom:"TEST-SEYTE", prenom:"Agent", grade:"Sergent" },
+    lignes:{ "tsi-pantalon-h":[{ q:1, t:"84", l:"L" }], "polo-coton-ml":[{ q:1, t:"M/96" }], "polo-coton-mc":[{ q:2, t:"M/96" }, { q:1, t:"L/104" }],
+      "cagoule":[{ q:1 }], "sv-bas":[{ q:1, t:"M" }], "sv-haut":[{ q:1, t:"L" }], "short-sans-poche":[{ q:1, t:"M" }],
+      "asics-cumulus":[{ q:1, t:"43,5" }], "velcros-grade":[{ q:1 }] },
+    attendu:{ total:326.94, enveloppe:340, depassement:0 } },
+  { titre:"Aissat · pro, dépassement de 0,82 € toléré", role:"pro",
+    ident:{ nom:"TEST-AISSAT", prenom:"Agent", grade:"Caporal-chef" },
+    lignes:{ "tsi-pantalon-h":[{ q:1, t:"84", l:"M" }], "tsi-veste-h":[{ q:1, t:"96", l:"M" }], "polo-coton-ml":[{ q:1, t:"M/96" }],
+      "polo-coton-mc":[{ q:2, t:"M/96" }], "sv-bas":[{ q:1, t:"M" }], "coupe-vent-sport":[{ q:1, t:"L" }],
+      "copa-moules":[{ q:1, t:"42" }], "sweat":[{ q:1, t:"M/96" }], "bonnet":[{ q:1 }], "ceinture":[{ q:1 }] },
+    attendu:{ total:340.82, enveloppe:340, depassement:0.82 } },
+  { titre:"Martelozzo refait sa commande · remplacement, aide rangers feux", role:"spv", mailTest:true,
+    ident:{ nom:"TEST-MARTELOZZO", prenom:"Xavier", grade:"Caporal" },
+    lignes:{ "rangers":[{ q:1, t:"42" }], "velcros-grade":[{ q:2 }], "polycoise":[{ q:1 }], "ceinture":[{ q:1 }], "lacets":[{ q:1 }] },
+    attendu:{ total:199.90, enveloppe:200, depassement:0 } },
+];
+
+const proche = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.005;
+const normT = v => String(v == null ? "" : v).trim().replace(/^(\d+)\.(\d+)$/, "$1,$2");
+
+function vueTest() {
+  $("#bottom").hidden = true;
+  $("#sous-titre").textContent = CONFIG.CASERNE + " · jeu de test · v" + VERSION;
+  const relie = surAppsScript() || !!(CONFIG.APPS_SCRIPT_URL || serverUrl);
+  app.innerHTML = `
+    <h2>Jeu de test</h2>
+    <p class="lead">Envoie ${CAS_TEST.length} commandes fictives, reprises des fiches papier, par le même chemin qu'un téléphone, puis vérifie ce que le classeur a enregistré. Les commandes de test ont un nom qui commence par <b>TEST-</b> ; celles d'un test précédent sont effacées au départ.</p>
+    ${relie ? "" : `<div class="notice warn">Cette page n'est pas reliée au script Google. Ouvre l'adresse du déploiement suivie de <b>?test</b> (…/exec?test).</div>`}
+    <div class="stack"><button class="btn block" id="go" ${relie ? "" : "disabled"}>Lancer le test</button></div>
+    <div id="res"></div>`;
+  $("#go").onclick = async () => {
+    const b = $("#go"); b.disabled = true; b.textContent = "Test en cours…";
+    await lancerTests($("#res"));
+    b.disabled = false; b.textContent = "Relancer le test";
+  };
+}
+
+async function lancerTests(zone) {
+  zone.innerHTML = `<div id="bilan"></div><ul class="checks" id="checks"></ul><div id="apres"></div>`;
+  const ul = $("#checks");
+  let nOk = 0, nKo = 0;
+  const ligne = txt => {
+    const li = document.createElement("li"); li.className = "wait";
+    li.innerHTML = `<span>${esc(txt)}</span>`; ul.appendChild(li); return li;
+  };
+  const maj = (li, bon, txt, detail) => {
+    li.className = bon === null ? "info" : bon ? "ok" : "ko";
+    li.innerHTML = `<span>${esc(txt)}${detail ? `<span class="d">${esc(detail)}</span>` : ""}</span>`;
+    if (bon === true) nOk++; else if (bon === false) nKo++;
+    return bon;
+  };
+  const check = (bon, txt, detail) => maj(ligne(txt), !!bon, txt, detail);
+  const bilan = () => {
+    $("#bilan").innerHTML = `<div class="notice ${nKo ? "warn" : ""}"><b>${nKo ? nKo + " problème(s) détecté(s)" : "Tout est bon"}</b>
+      · ${nOk} vérification(s) réussie(s)${nKo ? ". Le détail est en rouge ci-dessous." : "."}</div>`;
+    $("#apres").innerHTML = `
+      <p class="lead" style="font-size:14px">Les commandes TEST- restent dans le classeur pour que tu puisses aller voir les onglets. Pense à les supprimer avant la vraie campagne.</p>
+      <div class="stack"><button class="btn ghost block" id="purge">Supprimer les commandes de test du classeur</button></div>
+      <p class="err" id="purge-msg" hidden></p>`;
+    $("#purge").onclick = async () => {
+      const p = $("#purge"); p.disabled = true; p.textContent = "Suppression…";
+      try { const r = await appelServeur("supprimerTests"); p.textContent = `${r.supprimees} ligne(s) de test supprimée(s)`; }
+      catch (e) { const m = $("#purge-msg"); m.textContent = "Échec : " + e.message; m.hidden = false; p.disabled = false; p.textContent = "Réessayer la suppression"; }
+    };
+  };
+
+  // 0. Nettoyage
+  let li = ligne("Nettoyage des commandes TEST- d'un test précédent…");
+  try {
+    const r = await appelServeur("supprimerTests");
+    maj(li, true, "Connexion au classeur et nettoyage", `${r.supprimees} ligne(s) TEST- effacée(s)`);
+  } catch (e) {
+    maj(li, false, "Impossible de joindre le script Google", e.message);
+    return bilan();
+  }
+
+  // 1. Envois, avec exactement la logique de la page (calcul du budget, aides, contrôle des tailles)
+  const envoyes = [];
+  const sauvegarde = state;
+  try {
+    for (const c of CAS_TEST) {
+      const lignes = {};
+      Object.keys(c.lignes).forEach(id => { lignes[id] = c.lignes[id].map(l => ({ q:l.q, t:l.t || "", l:l.l || "" })); });
+      li = ligne("Envoi : " + c.titre + "…");
+      const absents = Object.keys(lignes).filter(id => !(CATALOGUES[c.role] || []).some(x => x.items.some(it => it.id === id)));
+      if (absents.length) { maj(li, null, c.titre + " : non envoyée, article(s) absent(s) du catalogue " + ROLES[c.role].code, absents.join(", ")); continue; }
+      const horsGrille = [];
+      Object.keys(lignes).forEach(id => {
+        let item = null; (CATALOGUES[c.role] || []).forEach(x => x.items.forEach(it => { if (it.id === id) item = it; }));
+        lignes[id].forEach(l => {
+          [["taille", item.taille, l.t], ["longueur", item.longueur, l.l]].forEach(([quoi, g, v]) => {
+            if (g && g !== "libre" && !(CONFIG.GRILLES[g] || []).some(o => o.v === v)) horsGrille.push(`${item.nom} ${quoi} « ${v} » (grille ${g})`);
+          });
+        });
+      });
+      if (horsGrille.length) { maj(li, null, c.titre + " : non envoyée, taille(s) absente(s) des grilles de l'onglet Tailles", horsGrille.join(" · ")); continue; }
+      state = Object.assign(neuf(), { role:c.role, ident:Object.assign(neuf().ident, { email:"agent.test@exemple.fr" }, c.ident), lignes });
+      // Grade de la fiche absent de la liste des Réglages (liste modifiée par le responsable) : on prend le premier de la liste.
+      const gradesRole = ROLES[c.role].grades || [];
+      if (gradesRole.length && !gradesRole.some(g => norm(g) === norm(state.ident.grade))) state.ident.grade = gradesRole[0];
+      const k = calcul(); const errs = erreursCommande(k);
+      const data = payload(k); if (c.mailTest) data.mailTest = true;
+      // Refus voulus par les Réglages (dépassement max, plafond sport) : signalés, pas comptés comme erreur.
+      const nbBlocages = (k.bloque ? 1 : 0) + (k.sportBloque ? 1 : 0);
+      if (nbBlocages && errs.length === nbBlocages) { maj(li, null, c.titre + " : refusée par la page à cause des Réglages", errs.join(" ")); continue; }
+      if (errs.length) { maj(li, false, c.titre + " : la page refuse la commande", errs.join(" ")); continue; }
+      // Les montants des fiches papier ne valent que tant que les prix du Catalogue n'ont pas changé.
+      const commeFiche = proche(k.total, c.attendu.total) && proche(k.enveloppe, c.attendu.enveloppe) && proche(k.dep, c.attendu.depassement);
+      const t0 = Date.now();
+      try {
+        const r = await appelServeur("soumettreCommande", data);
+        // La page et le script calculent chacun de leur côté, à partir du même catalogue : ils doivent tomber d'accord.
+        const bon = proche(r.total, k.total) && proche(r.enveloppe, k.enveloppe) && proche(r.depassement, k.dep);
+        maj(li, bon, `${c.titre} : ${eur(k.total)} sur ${eur(k.enveloppe)}` + (k.dep > 0 ? `, dépassement +${eur(k.dep)} (+${pctTxt(k.depPct)})` : ""),
+          `N° ${r.id} · reçu en ${((Date.now() - t0) / 1000).toFixed(1)} s` +
+          (bon ? "" : ` · la page calcule ${eur(k.total)} / ${eur(k.enveloppe)}, le script enregistre ${eur(r.total)} / ${eur(r.enveloppe)} / dép. ${eur(r.depassement)}`) +
+          (commeFiche ? " · identique à la fiche papier" : ` · fiche papier : ${eur(c.attendu.total)} sur ${eur(c.attendu.enveloppe)} (prix ou enveloppes modifiés depuis)`));
+        envoyes.push({ c, k, data, id:r.id });
+      } catch (e) {
+        maj(li, false, c.titre + " : envoi échoué", e.message);
+      }
+    }
+  } finally {
+    state = sauvegarde;
+  }
+
+  // 2. Lecture du classeur
+  li = ligne("Lecture du classeur…");
+  let etat;
+  try { etat = await appelServeur("etatTest"); maj(li, true, "Lecture du classeur"); }
+  catch (e) { maj(li, false, "Lecture du classeur impossible", e.message); return bilan(); }
+  const errCat = (etat.catalogue && etat.catalogue.erreurs) || [];
+  check(!errCat.length, "Onglets Réglages et Catalogue lisibles" + (etat.catalogue ? " · articles " + etat.catalogue.articles : ""),
+    errCat.slice(0, 6).join(" · "));
+
+  // Commandes en cours attendues : la dernière commande de chaque agent
+  const parAgent = new Map();
+  envoyes.forEach(e => parAgent.set(norm(e.data.statut + "|" + e.data.nom + "|" + e.data.prenom), e));
+  const actives = [...parAgent.values()];
+
+  check(etat.commandes.length === actives.length,
+    `Onglet Commandes : ${etat.commandes.length} commande(s) TEST- en cours, une par agent (attendu ${actives.length})`);
+  actives.forEach(e => {
+    const s = etat.commandes.find(x => x.id === e.id);
+    const bon = s && s.nom === e.data.nom.toUpperCase() && s.statut === e.data.statutLabel && (s.grade || "") === e.data.grade
+      && proche(s.total, e.k.total) && proche(s.enveloppe, e.k.enveloppe) && proche(s.depassement, e.k.dep);
+    check(bon, `${e.data.nom} : chaque valeur sous la bonne colonne`,
+      s ? `Statut ${s.statut} · Grade ${s.grade || "—"} · Total ${eur(s.total)} · Enveloppe ${eur(s.enveloppe)} · Dépassement ${eur(s.depassement)} (${pctTxt(s.depassementPct)})`
+        : "commande introuvable dans l'onglet");
+  });
+  envoyes.filter(e => !actives.includes(e)).forEach(e => {
+    check((etat.remplacees || []).some(x => x.id === e.id),
+      `Onglet Remplacées : l'ancienne commande de ${e.data.nom} (${eur(e.k.total)}) y a été déplacée`);
+  });
+
+  // Regroupement : quantités par article / taille / longueur / grade / prix
+  const cle = (ref, t, l, g, pu) => [ref, normT(t), normT(l), String(g || "").trim(), (+pu).toFixed(2)].join("|");
+  const attendu = new Map(), recu = new Map(), noms = new Map();
+  actives.forEach(e => e.data.lignes.forEach(l => {
+    const k = cle(l.ref, l.taille, l.longueur, l.gradeArticle, l.pu);
+    attendu.set(k, (attendu.get(k) || 0) + l.qte); noms.set(k, l.article);
+  }));
+  (etat.regroupement || []).forEach(g => {
+    const k = cle(g.ref, g.taille, g.longueur, g.grade, g.pu);
+    recu.set(k, (recu.get(k) || 0) + g.qte); if (!noms.has(k)) noms.set(k, g.article);
+  });
+  const ecarts = [];
+  new Set([...attendu.keys(), ...recu.keys()]).forEach(k => {
+    if ((attendu.get(k) || 0) !== (recu.get(k) || 0)) {
+      const p = k.split("|");
+      ecarts.push(`${noms.get(k)} ${p.slice(1, 4).filter(Boolean).join(" ")} : attendu ${attendu.get(k) || 0}, trouvé ${recu.get(k) || 0}`);
+    }
+  });
+  check(!ecarts.length, `Regroupement : ${attendu.size} lignes article/taille, toutes les quantités exactes`, ecarts.slice(0, 6).join(" · "));
+
+  const toutes = envoyes.length === CAS_TEST.length;
+  const q = (ref, t, g) => [...recu].filter(([k]) => {
+    const p = k.split("|"); return p[0] === ref && (t == null || p[1] === t) && (g == null || p[3] === g);
+  }).reduce((s, [, v]) => s + v, 0);
+  if (toutes) check(q("rangers", "42") === 1 && q("rangers", "43") === 1, "Exemple : rangers feux séparées par pointure → 42 × 1, 43 × 1",
+    `trouvé 42 × ${q("rangers", "42")}, 43 × ${q("rangers", "43")}`);
+  if (toutes) check(q("polo-coton-mc", "M/96") === 4 && q("polo-coton-mc", "L/104") === 1, "Exemple : polo coton MC séparé par taille → M/96 × 4, L/104 × 1",
+    `trouvé M/96 × ${q("polo-coton-mc", "M/96")}, L/104 × ${q("polo-coton-mc", "L/104")}`);
+  const ql = (ref, t, l) => [...recu].filter(([k]) => { const p = k.split("|"); return p[0] === ref && p[1] === t && p[2] === l; })
+    .reduce((s, [, v]) => s + v, 0);
+  if (toutes) check(ql("tsi-pantalon-h", "84", "L") === 1 && ql("tsi-pantalon-h", "84", "M") === 1,
+    "Exemple : pantalon TSI homme regroupé par tour de ceinture ET longueur → 84 L × 1, 84 M × 1",
+    `trouvé 84 L × ${ql("tsi-pantalon-h", "84", "L")}, 84 M × ${ql("tsi-pantalon-h", "84", "M")}`);
+  if (toutes) check(q("rangers", "42") === 1 && q("gants-c", "10") === 0, "Exemple : la commande corrigée compte (rangers 42), l'ancienne non (gants C taille 10)",
+    `trouvé rangers 42 × ${q("rangers", "42")}, gants C 10 × ${q("gants-c", "10")}`);
+  const gradeDe = nom => ((envoyes.find(e => e.data.nom === nom) || {}).data || {}).grade || "";
+  const gM = gradeDe("TEST-MARTELOZZO"), gG = gradeDe("TEST-SEYTE");
+  if (toutes && gM !== gG) check(q("velcros-grade", null, gM) === 2 && q("velcros-grade", null, gG) === 1,
+    `Exemple : velcros de grade séparés par grade → ${gM} × 2, ${gG} × 1`,
+    `trouvé ${gM} × ${q("velcros-grade", null, gM)}, ${gG} × ${q("velcros-grade", null, gG)}`);
+
+  // Onglets calculés
+  const statuts = [...new Set(actives.map(e => e.data.statutLabel))];
+  const absents = statuts.filter(s => !(etat.onglets.synthese || []).includes(s));
+  check(!absents.length, "Onglet Synthèse : calculé, avec les statuts " + statuts.join(", "),
+    absents.length ? "absents : " + absents.join(", ") : "");
+  check(etat.onglets.regroupementLignes >= attendu.size, "Onglet Regroupement : tableau calculé sans erreur",
+    `${etat.onglets.regroupementLignes} ligne(s) dans l'onglet`);
+  const qteAttendue = actives.reduce((s, e) => s + e.data.lignes.reduce((t, l) => t + l.qte, 0), 0);
+  const dist = etat.distribution || {};
+  check(dist.quantite === qteAttendue && dist.cases, `Onglet Distribution : ${qteAttendue} article(s) TEST- à remettre, avec les cases « Remis »`,
+    `trouvé ${dist.quantite || 0} article(s) sur ${dist.lignes || 0} ligne(s)` + (dist.cases ? "" : ", cases à cocher absentes"));
+
+  if (check(!!etat.email, "E-mail du responsable renseigné dans l'onglet Réglages",
+      etat.email ? etat.email : "vide : les récaps de commande ne sont envoyés à personne") && envoyes.some(e => e.c.mailTest)) {
+    maj(ligne(""), null, `Un seul e-mail de récap a été envoyé à ${etat.email} (commande corrigée de TEST-MARTELOZZO, objet préfixé [TEST]) : vérifie la boîte de réception.`);
+  }
+  bilan();
+}
+
+/* ---------- Affiche QR (?affiche) ---------- */
+function vueAffiche() {
+  $("#bottom").hidden = true;
+  const url = CONFIG.URL_QR || serverUrl || (location.origin + location.pathname);
+  app.innerHTML = `
+    <div class="affiche">
+      <p class="pill">${esc(CONFIG.CASERNE)} · ${esc(CONFIG.CAMPAGNE)}</p>
+      <h2>Commande d'habillement</h2>
+      <p class="lead">Flashez le QR code avec votre téléphone pour passer votre commande.</p>
+      <div class="qr" id="qr">Génération du QR code…</div>
+      <p class="url">${esc(url)}</p>
+      ${CONFIG.DATE_LIMITE ? `<p><b>À rendre avant le ${new Date(CONFIG.DATE_LIMITE + "T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</b></p>` : ""}
+      <button class="btn no-print" onclick="window.print()">Imprimer l'affiche</button>
+    </div>`;
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  s.onload = () => { const qr = qrcode(0, "M"); qr.addData(url); qr.make(); $("#qr").innerHTML = qr.createSvgTag({ cellSize:8, margin:2, scalable:true }); };
+  s.onerror = () => { $("#qr").textContent = "QR code indisponible hors connexion : générez-le à partir de l'adresse ci-dessous."; };
+  document.head.appendChild(s);
+}
+
+/* ---------- Démarrage ---------- */
+function demarrer(c) {
+  appliquerConfig(c);
+  KEY = "habillement-brouillon-" + CONFIG.CAMPAGNE;
+  state = charger() || neuf();
+  pret = true;
+  rendre();
+}
+(function () {
+  const c = configInjectee();
+  if (c) return demarrer(c);
+  app.innerHTML = `<p class="empty">Chargement du catalogue…</p>`;
+  // Hors Google (GitHub Pages), le catalogue vient du script : premier appel parfois lent, un nouvel essai si besoin.
+  const chargerConfig = essai => {
+    const p = appelServeur("configPage");
+    if (!p) {
+      app.innerHTML = `<div class="notice warn"><b>Page non reliée au classeur.</b><br>Ouvrez-la avec l’adresse du QR code.</div>`;
+      return;
+    }
+    p.then(r => demarrer(r.config)).catch(e => {
+      if (essai < 2) { app.innerHTML = `<p class="empty">Chargement du catalogue… (nouvel essai)</p>`; return chargerConfig(essai + 1); }
+      app.innerHTML = `<div class="notice warn"><b>Impossible de charger le catalogue.</b><br>${esc(e.message)}<br>Vérifiez votre connexion puis réessayez.</div>
+        <div class="stack"><button class="btn block" id="recharger">Réessayer</button></div>`;
+      $("#recharger").onclick = () => location.reload();
+    });
+  };
+  chargerConfig(1);
+})();
+})();
+</script>
+</body>
+</html>
