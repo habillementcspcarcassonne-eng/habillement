@@ -52,6 +52,12 @@ p.lead{color:var(--muted);margin:0 0 16px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .linkbtn{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:6px 0}
 .err{color:var(--bad);font-size:14px;margin:6px 0 0}
+.accueil{text-align:center;margin:4px 0 14px}
+.accueil .caserne{font-size:30px;font-weight:800;letter-spacing:1.5px;color:var(--accent);margin:4px 0 0;line-height:1.15}
+.accueil h2{font-size:24px;font-weight:800;letter-spacing:.8px;margin:6px 0 0;text-transform:uppercase}
+.cloture{border:2px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;text-align:center;margin:14px 0}
+.cloture .t{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700}
+.cloture .d{font-size:21px;font-weight:800;margin-top:2px}
 .notice{border-radius:12px;padding:12px 14px;font-size:14.5px;margin:12px 0;background:var(--accent-soft)}
 .notice.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card))}
 
@@ -195,11 +201,23 @@ const ORDRE_ROLES = ["isp","spv","pro"];
    taille : nom de grille | "libre" (saisie) | "" (pas de taille) ; longueur : nom de grille | "". */
 let CATALOGUES = { isp:[], spv:[], pro:[] };
 
+/* Fin des commandes : le lendemain de la date limite à 0 h (le script refuse aussi les envois après). */
+function finCommandes() {
+  if (!CONFIG.DATE_LIMITE) return null;
+  const d = new Date(CONFIG.DATE_LIMITE + "T00:00:00");
+  d.setDate(d.getDate() + 1);
+  return isNaN(d) ? null : d;
+}
+function dateLimiteTexte() {
+  return new Date(CONFIG.DATE_LIMITE + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+}
+
 function appliquerConfig(c) {
   CONFIG.CAMPAGNE = String(c.campagne || "");
   CONFIG.CASERNE = String(c.caserne || "");
   CONFIG.DATE_LIMITE = c.dateLimite || "";
-  CONFIG.OUVERT = c.ouvert !== false;
+  CONFIG.OUVERT = c.ouvert !== false && !(finCommandes() && Date.now() >= finCommandes().getTime());
+  CONFIG.CLOS = !!c.clos || (c.ouvert !== false && !CONFIG.OUVERT);
   CONFIG.AIDES_CUMULABLES = !!c.aidesCumulables;
   CONFIG.PLAFOND_SPORT = c.plafondSport == null ? null : Number(c.plafondSport);
   if (c.categorieSport) CONFIG.CATEGORIE_SPORT = String(c.categorieSport);
@@ -223,7 +241,7 @@ function configInjectee() {
 /* =====================================================================
    Application
    ===================================================================== */
-const VERSION = "14"; // affichée en haut de la page : permet de vérifier que le déploiement est à jour
+const VERSION = "15"; // affichée en haut de la page : permet de vérifier que le déploiement est à jour
 let KEY = "habillement-brouillon";
 const QTE_MAX = 20;
 const FMT = new Intl.NumberFormat("fr-FR", { style:"currency", currency:"EUR" });
@@ -344,17 +362,21 @@ function htmlSelect(attrs, options, valeur, vide) {
 function vueRole() {
   $("#bottom").hidden = true;
   const R = role();
-  const limite = CONFIG.DATE_LIMITE ? new Date(CONFIG.DATE_LIMITE + "T23:59:59") : null;
+  const entete = `
+    <div class="accueil">
+      <div class="caserne">${esc((CONFIG.CASERNE || "").toUpperCase())}</div>
+      <h2>Commande habillement ${esc(CONFIG.CAMPAGNE)}</h2>
+    </div>`;
   if (!CONFIG.OUVERT) {
-    app.innerHTML = `
-      <h2>Commande d'habillement</h2>
-      <div class="notice warn"><b>Les commandes sont fermées.</b><br>Rapprochez-vous du responsable habillement.</div>`;
+    app.innerHTML = entete + `
+      <div class="notice warn"><b>${CONFIG.CLOS && CONFIG.DATE_LIMITE
+        ? `Les commandes sont closes depuis le ${esc(dateLimiteTexte())} à minuit.`
+        : "Les commandes sont fermées."}</b><br>Rapprochez-vous des responsables de l’habillement.</div>`;
     return;
   }
-  app.innerHTML = `
-    <h2>Commande d'habillement</h2>
+  app.innerHTML = entete + `
+    ${CONFIG.DATE_LIMITE ? `<div class="cloture"><div class="t">Clôture des commandes</div><div class="d">${esc(dateLimiteTexte())} à minuit</div></div>` : ""}
     <p class="lead">Choisissez votre statut, renseignez votre identité, puis sélectionnez vos articles. Le budget restant s'affiche pendant la sélection.</p>
-    ${limite && limite > new Date() ? `<div class="notice">À rendre avant le <b>${limite.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</b>.</div>` : ""}
     <div class="roles" role="group" aria-label="Statut">
       ${ORDRE_ROLES.map(k => { const r = ROLES[k]; return `
         <button class="role" type="button" data-role="${k}" aria-pressed="${state.role === k}">
@@ -597,7 +619,7 @@ function vueRecap() {
       <input id="email-recap" type="email" autocomplete="email" inputmode="email" value="${esc(state.ident.email)}"></label></div>` : ""}
     ${autres.length && verifier ? `<div class="notice warn" id="a-corriger">${autres.map(esc).join("<br>")}
       <br><button class="btn block" id="corriger" style="margin-top:10px">Compléter les champs manquants</button></div>` : ""}
-    ${k.dep > 0 && !k.bloque ? `<div class="notice">Votre commande dépasse l'enveloppe de ${eur(k.dep)}. Le dépassement est autorisé ; il sera traité par le responsable habillement.</div>` : ""}
+    ${k.dep > 0 && !k.bloque ? `<div class="notice">Votre commande dépasse l'enveloppe de ${eur(k.dep)}. Le dépassement est autorisé. Il sera traité dans les meilleurs délais par les responsables de l’habillement.</div>` : ""}
     ${!surAppsScript() && !CONFIG.APPS_SCRIPT_URL ? `<div class="notice warn">Mode démonstration : la commande ne sera pas réellement transmise.</div>` : ""}
     <p class="err" id="send-err" hidden></p>
     <div class="stack no-print">
@@ -633,10 +655,12 @@ function vueRecap() {
     }
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Envoi en cours…"; err.hidden = true;
     const lent = setTimeout(() => { btn.textContent = "Envoi en cours… merci de patienter"; }, 6000);
+    const essai = n => { clearTimeout(lent); btn.textContent = "Forte affluence : nouvel essai (" + n + ")… ne fermez pas la page"; };
     try {
-      const res = await envoyer(payload(k2));
+      const res = await envoyer(payload(k2), essai);
       clearTimeout(lent);
-      state.resultat = { id:res.id, demo:!!res.demo, date:new Date().toISOString(), total:res.total, enveloppe:res.enveloppe };
+      state.resultat = { id:res.id, demo:!!res.demo, date:new Date().toISOString(), total:res.total, enveloppe:res.enveloppe,
+        mail: res.mail !== false };
       aller("fin");
     } catch (ex) {
       clearTimeout(lent);
@@ -693,7 +717,26 @@ function avecDelai(promesse, ms) {
    Renvoie null si la page n'est reliée à aucun script (mode démo). */
 function erreurServeur(message) { const e = new Error(message); e.serveur = true; return e; }
 
-function appelServeur(fn, data) {
+/* Erreurs passagères (serveur saturé, réseau) : on renvoie automatiquement. Un refus métier (taille manquante,
+   commandes closes…) n'est pas renvoyé. Un double envoi est sans risque : la commande remplace la précédente. */
+const ATTENTES_ESSAIS_MS = [4000, 9000, 18000, 30000];
+function passagere(err) {
+  if (!err) return false;
+  if (!err.serveur) return true;
+  return /trop de commandes|too many|simultan|invoked|quota|temporair|réessayez/i.test(err.message || "");
+}
+function avecEssais(appel, onEssai) {
+  let n = 0;
+  const tenter = () => appel().catch(err => {
+    if (n >= ATTENTES_ESSAIS_MS.length || !passagere(err)) throw err;
+    const attente = ATTENTES_ESSAIS_MS[n++] * (0.75 + Math.random() / 2);
+    if (onEssai) onEssai(n);
+    return new Promise(r => setTimeout(r, attente)).then(tenter);
+  });
+  return tenter();
+}
+
+function appelServeur(fn, data, onEssai) {
   const url = CONFIG.APPS_SCRIPT_URL || serverUrl;
   const viaRun = () => new Promise((resolve, reject) => {
     const run = google.script.run
@@ -702,23 +745,24 @@ function appelServeur(fn, data) {
     if (data === undefined) run[fn](); else run[fn](data);
   });
   // text/plain : pas de requête préalable CORS, accepté par Apps Script.
-  const viaUrl = () => fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+  const viaUrl1 = () => fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
       body:JSON.stringify({ action:fn, data }) })
-    .then(r => r.json())
+    .then(r => r.json().catch(() => { throw new Error("serveur occupé (" + r.status + ")"); }))
     .then(r => { if (!r || !r.ok) throw erreurServeur((r && r.error) || "erreur serveur"); return r; });
 
+  const viaUrl = () => avecEssais(() => avecDelai(viaUrl1(), DELAI_URL_MS), onEssai);
   if (surAppsScript()) {
     return avecDelai(viaRun(), DELAI_ENVOI_MS).catch(err => {
-      if (!url || (err && err.serveur)) throw err; // refus du script : inutile de renvoyer
-      return avecDelai(viaUrl(), DELAI_URL_MS);
+      if (!url || (err && err.serveur && !passagere(err))) throw err; // refus du script : inutile de renvoyer
+      return viaUrl();
     });
   }
-  if (url) return avecDelai(viaUrl(), DELAI_URL_MS);
+  if (url) return viaUrl();
   return null;
 }
 
-function envoyer(data) {
-  return appelServeur("soumettreCommande", data) || new Promise(resolve => setTimeout(() =>
+function envoyer(data, onEssai) {
+  return appelServeur("soumettreCommande", data, onEssai) || new Promise(resolve => setTimeout(() =>
     resolve({ ok:true, demo:true, id:"DEMO-" + Date.now().toString(36).toUpperCase() }), 500));
 }
 
@@ -732,6 +776,7 @@ function vueFin() {
       <h2>${res.demo ? "Commande simulée" : "Commande envoyée"}</h2>
       <p class="lead">N° <span class="ref">${esc(res.id || "")}</span> · ${new Date(res.date || Date.now()).toLocaleString("fr-FR")}</p>
       ${res.demo ? `<div class="notice warn">Mode démonstration : rien n'a été transmis.</div>` : ""}
+      ${!res.demo && res.mail === false ? `<div class="notice warn">Votre commande est bien enregistrée, mais l’e-mail de confirmation n’a pas pu partir aujourd’hui (trop d’envois). Enregistrez ce récapitulatif en PDF avec le bouton ci-dessous.</div>` : ""}
       ${res.total != null && !proche(res.total, k.total) ? `<div class="notice warn">Les prix ont été mis à jour pendant votre commande : total enregistré <b>${eur(res.total)}</b> pour une enveloppe de ${eur(res.enveloppe)}.</div>` : ""}
     </div>
     <div class="card">${htmlRecap(k)}</div>
@@ -970,6 +1015,18 @@ async function lancerTests(zone) {
   check(dist.quantite === qteAttendue && dist.cases, `Onglet Distribution : ${qteAttendue} article(s) TEST- à remettre, avec les cases « Remis »`,
     `trouvé ${dist.quantite || 0} article(s) sur ${dist.lignes || 0} ligne(s)` + (dist.cases ? "" : ", cases à cocher absentes"));
 
+  // Fiche distribution : une section par statut, puis article, puis taille (velcros : grade de l’agent).
+  const fiche = etat.fiche || [];
+  const section = st => fiche.filter(S => S.statut === st)[0];
+  const qteFiche = fiche.reduce((s, S) => s + S.articles.reduce((t, A) => t + A.qte, 0), 0);
+  const velcros = (st, grade) => { const S = section(st); const A = S && S.articles.filter(a => /velcro/i.test(a.article))[0];
+    const T = A && A.tailles.filter(t => t.libelle === grade)[0]; return T ? T.qte : 0; };
+  const ordreOk = fiche.map(S => S.statut).filter(st => statuts.includes(st)).join("|")
+    === ["Professionnel (SPP)", "Volontaire (SPV)", "Infirmier (ISPV)"].filter(st => statuts.includes(st)).join("|");
+  check(statuts.every(st => section(st)) && ordreOk && qteFiche === qteAttendue && velcros("Volontaire (SPV)", "Caporal") === 2 && velcros("Professionnel (SPP)", "Sergent") === 1,
+    "Onglet Fiche distribution : par statut (pro, volontaire, infirmier), par article et par taille, velcros au grade de l’agent",
+    `sections ${fiche.map(S => S.titre.replace("DISTRIBUTION ", "")).join(", ")} · ${qteFiche} pièce(s) · velcros Caporal × ${velcros("Volontaire (SPV)", "Caporal")}, Sergent × ${velcros("Professionnel (SPP)", "Sergent")}`);
+
   if (check(!!etat.email, "E-mail du responsable renseigné dans l'onglet Réglages",
       etat.email ? etat.email : "vide : les récaps de commande ne sont envoyés à personne") && envoyes.some(e => e.c.mailTest)) {
     maj(ligne(""), null, `Un seul e-mail de récap a été envoyé à ${etat.email} (commande corrigée de TEST-MARTELOZZO, objet préfixé [TEST]) : vérifie la boîte de réception.`);
@@ -988,7 +1045,7 @@ function vueAffiche() {
       <p class="lead">Flashez le QR code avec votre téléphone pour passer votre commande.</p>
       <div class="qr" id="qr">Génération du QR code…</div>
       <p class="url">${esc(url)}</p>
-      ${CONFIG.DATE_LIMITE ? `<p><b>À rendre avant le ${new Date(CONFIG.DATE_LIMITE + "T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</b></p>` : ""}
+      ${CONFIG.DATE_LIMITE ? `<p><b>Clôture des commandes : ${esc(dateLimiteTexte())} à minuit</b></p>` : ""}
       <button class="btn no-print" onclick="window.print()">Imprimer l'affiche</button>
     </div>`;
   const s = document.createElement("script");
